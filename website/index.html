@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch {
+      // Ignore storage access errors in restricted contexts
+    }
+  </script>
+  <title>Student Performance Data Mining &amp; Predictive Analysis</title>
+  <meta name="description" content="Interactive dashboard and grade predictor for the Student Performance Data Mining &amp; Predictive Analysis project across 7,607 student records.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=9">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#overview">
+        <span class="brand-mark" aria-hidden="true">SP</span>
+        <span class="brand-text">Student Performance Analytics</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#overview">Overview</a>
+        <a href="#eda">EDA &amp; Insights</a>
+        <a href="#graphs">Analysis Graphs</a>
+        <a href="#models">Models</a>
+        <a href="#predictor">Grade Predictor</a>
+        <a href="#pipeline">Pipeline</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="open-datasets-btn" class="btn-datasets">Datasets (CSV)</button>
+        <button type="button" id="open-manual-btn" class="btn-manual-entry">Manual Data Entry</button>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">
+        <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+        <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        <span class="visually-hidden theme-label-to-dark">Switch to dark theme</span>
+        <span class="visually-hidden theme-label-to-light">Switch to light theme</span>
+      </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section id="overview" class="hero">
+      <div class="container">
+        <div class="hero-badges">
+          <span class="badge">Python &amp; Scikit-learn</span>
+          <span class="badge">7,607 Merged Records</span>
+          <span class="badge">5 ML Classifiers</span>
+        </div>
+        <h1>Student Performance Data Mining &amp; Predictive Analysis</h1>
+        <p class="hero-lead">
+          An end-to-end machine learning study uncovering how attendance, study habits, socioeconomic resources,
+          and prior academic performance shape student exam outcomes.
+        </p>
+
+        <div class="kpi-grid" aria-label="Key project metrics">
+          <article class="kpi-card">
+            <p class="kpi-label">Merged Dataset</p>
+            <p class="kpi-value">7,607</p>
+            <p class="kpi-sub">1,000 + 6,607 student records</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Best Accuracy (MLP)</p>
+            <p class="kpi-value">86.47%</p>
+            <p class="kpi-sub">5-Fold CV: 86.10% &plusmn; 1.36%</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Mean ROC-AUC</p>
+            <p class="kpi-value">0.9246</p>
+            <p class="kpi-sub">Multi-class Neural Network</p>
+          </article>
+          <article class="kpi-card">
+            <p class="kpi-label">Top Driver</p>
+            <p class="kpi-value">30.2%</p>
+            <p class="kpi-sub">Attendance (Random Forest)</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="eda" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Exploratory Data Analysis &amp; Insights</h2>
+          <p>Key distributions and factor correlations extracted from the merged 7,607-row dataset.</p>
+        </div>
+
+        <div class="tabs" id="eda-tabs">
+          <div class="tablist" focusgroup="tablist nomemory" aria-label="Exploratory data analysis views">
+            <button type="button" id="tab-grades" aria-selected="true" focusgroupstart>Grade Distribution</button>
+            <button type="button" id="tab-features" aria-selected="false">Feature Importance</button>
+            <button type="button" id="tab-trends" aria-selected="false">Attendance &amp; Study Trends</button>
+          </div>
+
+          <div role="tabpanel" id="panel-grades" aria-labelledby="tab-grades" tabindex="0">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Grade Class Distribution (Imbalance: 50.19&times;)</h3>
+                  <p class="muted">Grades mapped from Exam Score: A (&ge;80), B (70&ndash;79), C (60&ndash;69), D (50&ndash;59), F (&lt;50).</p>
+                </div>
+                <span class="pill-note">n = 7,607</span>
+              </div>
+              <div class="bar-chart" aria-label="Grade distribution bar chart">
+                <div class="bar-row">
+                  <span class="bar-label">Grade A (&ge;80)</span>
+                  <div class="bar-track"><div class="bar-fill accent-a" style="--pct: 4.8%;"></div></div>
+                  <span class="bar-val">246 (3.2%)</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Grade B (70&ndash;79)</span>
+                  <div class="bar-track"><div class="bar-fill accent-b" style="--pct: 35.6%;"></div></div>
+                  <span class="bar-val">1,838 (24.2%)</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Grade C (60&ndash;69)</span>
+                  <div class="bar-track"><div class="bar-fill accent-c" style="--pct: 100%;"></div></div>
+                  <span class="bar-val">5,170 (68.0%)</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Grade D (50&ndash;59)</span>
+                  <div class="bar-track"><div class="bar-fill accent-d" style="--pct: 4.8%;"></div></div>
+                  <span class="bar-val">250 (3.3%)</span>
+                </div>
+                <div class="bar-row">
+                  <span class="bar-label">Grade F (&lt;50)</span>
+                  <div class="bar-track"><div class="bar-fill accent-f" style="--pct: 2.0%;"></div></div>
+                  <span class="bar-val">103 (1.4%)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-features" aria-labelledby="tab-features" hidden="until-found">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Top 10 Most Important Features (Random Forest)</h3>
+                  <p class="muted">Attendance and Hours Studied together account for nearly 50% of total predictive importance.</p>
+                </div>
+                <span class="pill-note">27 Features</span>
+              </div>
+              <div class="bar-chart" aria-label="Feature importance bar chart">
+                <div class="bar-row"><span class="bar-label">Attendance</span><div class="bar-track"><div class="bar-fill" style="--pct: 100%;"></div></div><span class="bar-val">0.3020</span></div>
+                <div class="bar-row"><span class="bar-label">Hours Studied</span><div class="bar-track"><div class="bar-fill" style="--pct: 65.1%;"></div></div><span class="bar-val">0.1967</span></div>
+                <div class="bar-row"><span class="bar-label">Previous Scores</span><div class="bar-track"><div class="bar-fill" style="--pct: 32.4%;"></div></div><span class="bar-val">0.0977</span></div>
+                <div class="bar-row"><span class="bar-label">Tutoring Sessions</span><div class="bar-track"><div class="bar-fill" style="--pct: 14.3%;"></div></div><span class="bar-val">0.0431</span></div>
+                <div class="bar-row"><span class="bar-label">Sleep Hours</span><div class="bar-track"><div class="bar-fill" style="--pct: 12.2%;"></div></div><span class="bar-val">0.0369</span></div>
+                <div class="bar-row"><span class="bar-label">Physical Activity</span><div class="bar-track"><div class="bar-fill" style="--pct: 10.7%;"></div></div><span class="bar-val">0.0322</span></div>
+                <div class="bar-row"><span class="bar-label">Peer Influence (+)</span><div class="bar-track"><div class="bar-fill" style="--pct: 7.0%;"></div></div><span class="bar-val">0.0212</span></div>
+                <div class="bar-row"><span class="bar-label">Resources (Low)</span><div class="bar-track"><div class="bar-fill" style="--pct: 6.7%;"></div></div><span class="bar-val">0.0202</span></div>
+                <div class="bar-row"><span class="bar-label">Family Income (Low)</span><div class="bar-track"><div class="bar-fill" style="--pct: 6.0%;"></div></div><span class="bar-val">0.0180</span></div>
+                <div class="bar-row"><span class="bar-label">Resources (Med)</span><div class="bar-track"><div class="bar-fill" style="--pct: 5.7%;"></div></div><span class="bar-val">0.0173</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="panel-trends" aria-labelledby="tab-trends" hidden="until-found">
+            <div class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Behavioral &amp; Preparation Trends</h3>
+                  <p class="muted">Mean exam scores across attendance brackets, weekly study hours, and test preparation.</p>
+                </div>
+                <span class="pill-note">DS1 + DS2</span>
+              </div>
+              <div class="trends-grid">
+                <div class="trend-box">
+                  <h4>Attendance vs. Mean Score (DS2)</h4>
+                  <ul class="trend-list">
+                    <li><span>60&ndash;69% (n=1,573)</span><strong>64.21</strong></li>
+                    <li><span>70&ndash;79% (n=1,681)</span><strong>66.28</strong></li>
+                    <li><span>80&ndash;89% (n=1,607)</span><strong>68.04</strong></li>
+                    <li><span>90&ndash;99% (n=1,665)</span><strong>70.11</strong></li>
+                    <li><span>100% (n=81)</span><strong>70.77</strong></li>
+                  </ul>
+                </div>
+                <div class="trend-box">
+                  <h4>Hours Studied vs. Mean Score (DS2)</h4>
+                  <ul class="trend-list">
+                    <li><span>0&ndash;9 hrs/wk (n=271)</span><strong>63.82</strong></li>
+                    <li><span>10&ndash;19 hrs/wk (n=2,808)</span><strong>65.99</strong></li>
+                    <li><span>20&ndash;29 hrs/wk (n=3,152)</span><strong>68.20</strong></li>
+                    <li><span>30&ndash;39 hrs/wk (n=374)</span><strong>70.86</strong></li>
+                    <li><span>40&ndash;49 hrs/wk (n=2)</span><strong>74.50</strong></li>
+                  </ul>
+                </div>
+                <div class="trend-box">
+                  <h4>Test Prep Course Impact (DS1)</h4>
+                  <ul class="trend-list">
+                    <li><span>None (n=642)</span><strong>65.04 avg</strong></li>
+                    <li><span>Completed (n=358)</span><strong>72.67 avg</strong></li>
+                    <li><span>Net Gain</span><strong>+7.63 pts</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="graphs" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Dynamic Student Performance Graphs</h2>
+          <p>Interactive charts powered by Chart.js &mdash; hover for exact values, toggle legend series, or switch factors dynamically.</p>
+        </div>
+
+        <div class="graphs-grid">
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Exam Score by Student Factor</h3>
+                <p class="muted">Switch factor to update chart dynamically</p>
+              </div>
+              <label class="visually-hidden" for="factor-select">Select performance factor</label>
+              <select id="factor-select" class="chart-select">
+                <option value="attendance">Attendance (%)</option>
+                <option value="hours">Hours Studied / Week</option>
+                <option value="parental">Parental Education</option>
+                <option value="prep">Test Prep Course (DS1)</option>
+              </select>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-factor-trends" aria-label="Dynamic exam score chart by student factor"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Grade Distribution (n = 7,607)</h3>
+                <p class="muted">Click legend items to filter grade classes</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-grade-dist" aria-label="Dynamic grade distribution chart"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Top 10 Performance Drivers</h3>
+                <p class="muted">Random Forest feature importance scores</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-feature-importance" aria-label="Dynamic feature importance bar chart"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Model Performance Comparison</h3>
+                <p class="muted">Toggle Accuracy, F1-Score, and 5-Fold CV Mean</p>
+              </div>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="chart-model-comparison" aria-label="Dynamic model comparison grouped bar chart"></canvas>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="manual-analyzer" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Custom Manual Data Analyzer</h2>
+          <p>Independent of the existing datasets. Enter 5 to 8 custom values below to compute summary statistics and generate a dynamic graph.</p>
+        </div>
+
+        <div class="manual-layout">
+          <form id="manual-data-form" class="manual-form" aria-labelledby="manual-form-heading">
+            <div class="manual-form-top">
+              <h3 id="manual-form-heading">Enter Values (5&ndash;8 items)</h3>
+              <div class="manual-row-controls">
+                <button type="button" id="manual-add-row" class="btn-secondary btn-sm">+ Add Row</button>
+                <button type="button" id="manual-sample" class="btn-secondary btn-sm">Sample</button>
+              </div>
+            </div>
+
+            <div id="manual-rows" class="manual-rows"></div>
+            <p id="manual-error" class="manual-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Analyze Data</button>
+              <button type="button" id="manual-clear" class="btn-secondary">Clear</button>
+            </div>
+          </form>
+
+          <div class="manual-output">
+            <div class="manual-stats-grid" aria-live="polite">
+              <div class="manual-stat">
+                <span>Count</span>
+                <strong id="m-count">&mdash;</strong>
+              </div>
+              <div class="manual-stat">
+                <span>Mean</span>
+                <strong id="m-mean">&mdash;</strong>
+              </div>
+              <div class="manual-stat">
+                <span>Median</span>
+                <strong id="m-median">&mdash;</strong>
+              </div>
+              <div class="manual-stat">
+                <span>Min / Max</span>
+                <strong id="m-minmax">&mdash;</strong>
+              </div>
+              <div class="manual-stat">
+                <span>Std Dev</span>
+                <strong id="m-std">&mdash;</strong>
+              </div>
+            </div>
+
+            <article class="chart-card">
+              <div class="chart-card-head">
+                <div>
+                  <h3>Manual Data Visualization</h3>
+                  <p class="muted">Graphical representation of your entered values</p>
+                </div>
+                <label class="visually-hidden" for="manual-chart-type">Select chart type</label>
+                <select id="manual-chart-type" class="chart-select">
+                  <option value="bar">Bar Chart</option>
+                  <option value="line">Line Chart</option>
+                  <option value="doughnut">Doughnut Chart</option>
+                </select>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="chart-manual-data" aria-label="Dynamic graph of manually entered values"></canvas>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="models" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Model Benchmark &amp; Evaluation</h2>
+          <p>Click any column header to sort the 5-model comparison table (80/20 train-test split, 5-fold cross-validation).</p>
+        </div>
+
+        <div id="table-sort-status" role="status" class="visually-hidden"></div>
+        <div tabindex="0" role="region" aria-labelledby="model-table-caption" class="table-wrapper">
+          <table id="model-table">
+            <caption id="model-table-caption">Classification Model Performance Summary</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-type="string">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    Model <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number" aria-sort="descending">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    Accuracy <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    Precision <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    Recall <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    F1-Score <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    CV Mean <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col" data-type="number">
+                  <button type="button" commandfor="model-table" command="--sort" aria-description="Sortable">
+                    CV Std <span class="sort-icon" aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="best-row">
+                <th scope="row">Neural Network (MLP)</th>
+                <td data-value="0.8647">86.47%</td>
+                <td data-value="0.8389">0.8389</td>
+                <td data-value="0.8647">0.8647</td>
+                <td data-value="0.8420">0.8420</td>
+                <td data-value="0.8610">86.10%</td>
+                <td data-value="0.0136">&plusmn;0.0136</td>
+              </tr>
+              <tr>
+                <th scope="row">Logistic Regression</th>
+                <td data-value="0.8344">83.44%</td>
+                <td data-value="0.7813">0.7813</td>
+                <td data-value="0.8344">0.8344</td>
+                <td data-value="0.8015">0.8015</td>
+                <td data-value="0.8491">84.91%</td>
+                <td data-value="0.0061">&plusmn;0.0061</td>
+              </tr>
+              <tr>
+                <th scope="row">Random Forest</th>
+                <td data-value="0.8114">81.14%</td>
+                <td data-value="0.7926">0.7926</td>
+                <td data-value="0.8114">0.8114</td>
+                <td data-value="0.7812">0.7812</td>
+                <td data-value="0.8130">81.30%</td>
+                <td data-value="0.0079">&plusmn;0.0079</td>
+              </tr>
+              <tr>
+                <th scope="row">Decision Tree</th>
+                <td data-value="0.7700">77.00%</td>
+                <td data-value="0.7418">0.7418</td>
+                <td data-value="0.7700">0.7700</td>
+                <td data-value="0.7506">0.7506</td>
+                <td data-value="0.7619">76.19%</td>
+                <td data-value="0.0092">&plusmn;0.0092</td>
+              </tr>
+              <tr>
+                <th scope="row">KNN</th>
+                <td data-value="0.7378">73.78%</td>
+                <td data-value="0.7050">0.7050</td>
+                <td data-value="0.7378">0.7378</td>
+                <td data-value="0.7000">0.7000</td>
+                <td data-value="0.7392">73.92%</td>
+                <td data-value="0.0129">&plusmn;0.0129</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="report-callout">
+          <h3>Best Model Per-Class Insights (Neural Network MLP, n = 1,522 test)</h3>
+          <p>
+            Strongest performance on majority classes <strong>Grade C</strong> (Precision 0.91, Recall 0.94, F1 0.93) and
+            <strong>Grade B</strong> (Precision 0.78, Recall 0.89, F1 0.83), while minority classes <strong>Grade D</strong> (F1 0.20),
+            <strong>Grade A</strong> (F1 0.19), and <strong>Grade F</strong> (support 21) reflect the 50.19&times; dataset imbalance.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="predictor" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Interactive Grade &amp; Score Predictor</h2>
+          <p>Simple 5-factor estimator using OLS weights fitted on the 6,607-row StudentPerformanceFactors dataset.</p>
+        </div>
+
+        <div class="predictor-layout">
+          <form id="predictor-form" class="predictor-form" aria-labelledby="predictor-form-heading">
+            <h3 id="predictor-form-heading" class="visually-hidden">Student performance input parameters</h3>
+
+            <fieldset class="form-section">
+              <legend>Core Performance Factors</legend>
+
+              <div class="slider-field">
+                <div class="slider-header">
+                  <label for="attendance">Attendance (%)</label>
+                  <output id="attendance-out" for="attendance">85%</output>
+                </div>
+                <input type="range" id="attendance" name="attendance" min="30" max="100" value="85">
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-header">
+                  <label for="hours-studied">Hours Studied / Week</label>
+                  <output id="hours-studied-out" for="hours-studied">20 hrs</output>
+                </div>
+                <input type="range" id="hours-studied" name="hours_studied" min="1" max="44" value="20">
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-header">
+                  <label for="previous-scores">Previous Exam Score</label>
+                  <output id="previous-scores-out" for="previous-scores">75</output>
+                </div>
+                <input type="range" id="previous-scores" name="previous_scores" min="0" max="100" value="75">
+              </div>
+
+              <div class="slider-field">
+                <div class="slider-header">
+                  <label for="tutoring">Tutoring Sessions / Month</label>
+                  <output id="tutoring-out" for="tutoring">1</output>
+                </div>
+                <input type="range" id="tutoring" name="tutoring" min="0" max="8" value="1">
+              </div>
+            </fieldset>
+
+            <fieldset class="radio-group">
+              <legend>Access to Resources</legend>
+              <label class="choice-label"><input type="radio" name="resources" value="0"> Low</label>
+              <label class="choice-label"><input type="radio" name="resources" value="1" checked> Medium</label>
+              <label class="choice-label"><input type="radio" name="resources" value="2"> High</label>
+            </fieldset>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Predict Grade</button>
+              <button type="button" id="reset-predictor" class="btn-secondary">Reset Defaults</button>
+            </div>
+          </form>
+
+          <aside class="prediction-result" aria-live="polite">
+            <p class="result-kicker">Estimated Outcome</p>
+            <div class="grade-badge-wrap">
+              <span id="predicted-grade" class="grade-badge">B</span>
+              <div>
+                <p class="score-readout"><strong id="predicted-score">70.1</strong> / 100</p>
+                <p id="risk-status" class="risk-status">On Track &mdash; Good Standing</p>
+              </div>
+            </div>
+
+            <div class="factor-breakdown">
+              <h4>Key Factor Contributions</h4>
+              <ul id="factor-list" class="factor-list"></ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Data Mining Pipeline</h2>
+          <p>End-to-end workflow from raw CSVs to evaluated multi-class classifiers.</p>
+        </div>
+        <ol class="pipeline-grid">
+          <li class="pipeline-step">
+            <span class="step-num">01</span>
+            <h3>Data Ingestion &amp; Cleaning</h3>
+            <p>Loaded DS1 (1,000 rows) and DS2 (6,607 rows); imputed missing Teacher Quality, Parental Education, and Distance values.</p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">02</span>
+            <h3>Dataset Merging</h3>
+            <p>Unified both datasets into a 7,607-row, 24-column schema with standardized Grade targets (A&ndash;F).</p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">03</span>
+            <h3>IQR Outlier Capping</h3>
+            <p>Detected score outliers using the Interquartile Range method and applied Winsorization to stabilize variance.</p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">04</span>
+            <h3>Feature Encoding</h3>
+            <p>Applied Label Encoding and One-Hot Encoding across categorical attributes, yielding a 27-feature matrix.</p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">05</span>
+            <h3>5-Model Training &amp; CV</h3>
+            <p>Evaluated MLP, Logistic Regression, Random Forest, Decision Tree, and KNN with 5-fold cross-validation.</p>
+          </li>
+          <li class="pipeline-step">
+            <span class="step-num">06</span>
+            <h3>ROC-AUC &amp; Importance</h3>
+            <p>Achieved 0.9246 mean AUC with MLP and identified Attendance &amp; Hours Studied as top drivers.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Student Performance Data Mining Project &mdash; Built from <code>Student_Performance_Data_Mining_Project.ipynb</code></p>
+      <a href="#overview">Back to top</a>
+    </div>
+  </footer>
+
+  <dialog id="datasets-dialog" class="datasets-dialog" aria-labelledby="datasets-dialog-title">
+    <div class="dialog-head">
+      <h2 id="datasets-dialog-title">Reference CSV Datasets</h2>
+      <button type="button" id="close-datasets-btn" class="btn-secondary btn-sm" aria-label="Close datasets dialog">Close</button>
+    </div>
+    <p class="muted">Full raw CSV files used in the data mining project for reference or download:</p>
+    <ul class="dataset-file-list">
+      <li class="dataset-file-item">
+        <div>
+          <strong>StudentPerformanceFactors.csv</strong>
+          <span class="muted">6,607 rows &middot; 20 columns (factors &amp; exam scores)</span>
+        </div>
+        <div class="dataset-file-actions">
+          <a href="data/StudentPerformanceFactors.csv" target="_blank" rel="noopener" class="btn-secondary btn-sm">Open CSV</a>
+          <a href="data/StudentPerformanceFactors.csv" download="StudentPerformanceFactors.csv" class="btn-primary btn-sm">Download</a>
+        </div>
+      </li>
+      <li class="dataset-file-item">
+        <div>
+          <strong>StudentsPerformance.csv</strong>
+          <span class="muted">1,000 rows &middot; 8 columns (demographics &amp; test scores)</span>
+        </div>
+        <div class="dataset-file-actions">
+          <a href="data/StudentsPerformance.csv" target="_blank" rel="noopener" class="btn-secondary btn-sm">Open CSV</a>
+          <a href="data/StudentsPerformance.csv" download="StudentsPerformance.csv" class="btn-primary btn-sm">Download</a>
+        </div>
+      </li>
+    </ul>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js" defer></script>
+  <script src="app.js?v=9" defer></script>
+</body>
+</html>
