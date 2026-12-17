@@ -377,7 +377,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'right', labels: { color: c.text } },
+            legend: { position: window.innerWidth < 520 ? 'bottom' : 'right', labels: { color: c.text } },
             tooltip: {
               callbacks: {
                 label: (ctx) => {
